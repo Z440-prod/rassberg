@@ -30,7 +30,7 @@ names = ["$name.local", "$name", "$1"]
 # Real Binance orders stay impossible while this is false.
 live_trading = false
 live_max_order = 50.0
-temp_pause = 68.0
+temp_pause = 74.0
 threads = 3
 T
 }

@@ -6,7 +6,7 @@ const esc = v => v instanceof Raw ? v.s : Array.isArray(v) ? v.map(esc).join('')
 const h = (s, ...v) => new Raw(s.reduce((a, x, i) => a + x + (i < v.length ? esc(v[i]) : ''), ''));
 const C = { up: '#00d162', dn: '#ff4b4b', text: '#f5f5f3', dim: '#a8a8a5', faint: '#83837f', line: '#1d1d20', sun: '#ff9f1a', sky: '#4c9dff', bg: '#000', raise: '#26262a' };
 const nf = (v, d) => (+v).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−');
-const px = v => v == null || !isFinite(v) ? '–' : nf(v, Math.abs(v) >= 1000 ? 2 : Math.abs(v) >= 1 ? (Math.abs(v) < 10 ? 4 : 2) : 5);
+const px = v => v == null || !isFinite(v) ? '–' : v === 0 ? '0.00' : nf(v, Math.abs(v) >= 1000 ? 2 : Math.abs(v) >= 1 ? (Math.abs(v) < 10 ? 4 : 2) : 5);
 const eur = (v, d = 2) => v == null ? '–' : (v < 0 ? '−€' : '€') + nf(Math.abs(v), d);
 const pct = (v, d = 2) => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v) * 100, d) + '%';
 const sg = v => v > 0 ? 'up' : v < 0 ? 'dn' : 'dim';
@@ -48,7 +48,7 @@ function canvas(el, height) {
   const w = el.clientWidth, d = devicePixelRatio || 1; c.style.height = height + 'px'; c.width = w * d; c.height = height * d;
   const x = c.getContext('2d'); x.scale(d, d); x.font = '500 12px Sans, sans-serif'; return [c, x, w, height];
 }
-const ticks = (lo, hi, n) => { const raw = (hi - lo) / n || 1, m = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].find(k => k * m >= raw) * m, o = []; for (let v = Math.ceil(lo / s) * s; v <= hi + 1e-12; v += s) o.push(v); return o };
+const ticks = (lo, hi, n) => { const raw = (hi - lo) / n || 1, m = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].find(k => k * m >= raw) * m, o = []; for (let v = Math.ceil(lo / s) * s; v <= hi + 1e-12; v += s) o.push(Math.abs(v) < s / 1e6 ? 0 : v); return o };
 /* series: [{d:[[t,v]], color, dash, name}] */
 function lines(el, series, { height = 200, fmt = px, zero = false, mark, log = false, area = false, bare = false, onpoint } = {}) {
   series = series.filter(s => s.d.length > 1);
