@@ -1,0 +1,23 @@
+[Unit]
+Description=Rassberg terminal node
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+# If the firmware did not detect the fan at boot, Linux leaves it off. Then run it at full speed (the pin is active low).
+ExecStartPre=-/bin/sh -c 'grep -qa disabled /proc/device-tree/cooling_fan/status && pinctrl set 45 op dl; true'
+ExecStart=%h/rassberg/rassberg run --dir %h/rassberg
+WorkingDirectory=%h/rassberg
+Restart=always
+RestartSec=5
+# Leaves room for FLASH and the system. The strategy search runs at low priority on the number of
+# threads set in rassberg.toml and pauses when the chip is hot.
+CPUWeight=60
+MemoryHigh=2500M
+MemoryMax=3500M
+NoNewPrivileges=yes
+LimitNOFILE=8192
+
+[Install]
+WantedBy=default.target
